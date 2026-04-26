@@ -671,9 +671,11 @@ footer {
   <p id="footer-text">Replify · Anonymous · No accounts needed · <a href="#" style="color:inherit">Privacy</a></p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://uzjuwkeqvbuugyzfuwvv.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6anV3a2VxdmJ1dWd5emZ1d3Z2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxOTI0NTQsImV4cCI6MjA5Mjc2ODQ1NH0.uPbK8mxfeZq1hSAfqqgiiyuxyXYqdgrfiWlSjtiJxnw';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const T = {
   en: {
@@ -749,53 +751,26 @@ const TAG_CLASSES = {
   amigos:'amigos', dinero:'dinero', redes:'redes'
 };
 
-// DEMO DATA
-const DEMO = {
-  en: [
-    { id:1, title:"My boss asked me to work on the weekend — again", body:"Third time this month. Always at the last minute, no extra pay.", category:"work", time:"2h ago", replies:[
-      { id:1, text:"'I appreciate you thinking of me but I have prior commitments this weekend. I can help you plan ahead for next time.' — Sets a boundary without burning bridges.", votes:47, time:"1h ago" },
-      { id:2, text:"'I'd be happy to help if this becomes part of my contract with the corresponding compensation.' — Direct, professional.", votes:31, time:"1h ago" },
-      { id:3, text:"'Sure, but I'll need Monday off to compensate.' — Simple swap.", votes:18, time:"45m ago" },
-    ]},
-    { id:2, title:"My ex texted me at 2am saying they miss me", body:"We broke up 3 months ago. It was messy.", category:"relationship", time:"5h ago", replies:[
-      { id:1, text:"Don't reply that night. Ever. If you want to talk, do it the next day when both of you are sober and rested.", votes:89, time:"4h ago" },
-      { id:2, text:"'I miss you too sometimes. But I also remember why we ended things.' — Honest without reopening everything.", votes:34, time:"3h ago" },
-    ]},
-    { id:3, title:"Friend keeps canceling plans last minute every time", body:"Already happened 5 times in a row. I don't know if I should say something.", category:"friends", time:"1d ago", replies:[
-      { id:1, text:"Say something, but gently. 'Hey, I really enjoy spending time with you but it's hard when plans get cancelled. Can we figure out a better way to plan?'", votes:56, time:"20h ago" },
-      { id:2, text:"Stop being the one who initiates. See how long it takes for them to notice.", votes:41, time:"18h ago" },
-    ]},
-    { id:4, title:"My parents keep asking when I'm getting married", body:"Every family dinner. I'm 24 and just starting my career.", category:"family", time:"2d ago", replies:[
-      { id:1, text:"'When I find someone worth introducing to you.' — Shuts it down with a smile.", votes:72, time:"1d ago" },
-      { id:2, text:"Start asking them equally uncomfortable questions back. They'll stop.", votes:29, time:"1d ago" },
-    ]},
-  ],
-  es: [
-    { id:1, title:"Mi jefe me pidió trabajar el fin de semana otra vez", body:"Tercera vez este mes. Siempre a última hora y sin paga extra.", category:"trabajo", time:"hace 2h", replies:[
-      { id:1, text:"'Lo agradezco pero tengo compromisos previos este fin de semana. Con más antelación puedo organizarme mejor.' — Pone límites sin quemar puentes.", votes:47, time:"hace 1h" },
-      { id:2, text:"'Con mucho gusto si esto se refleja en el contrato con la compensación correspondiente.' — Directo y profesional.", votes:31, time:"hace 1h" },
-      { id:3, text:"'Puedo, pero necesito el lunes libre para compensar.' — Simple y claro.", votes:18, time:"hace 45m" },
-    ]},
-    { id:2, title:"Mi ex me escribió a las 2am diciendo que me echa de menos", body:"Cortamos hace 3 meses. Fue complicado.", category:"pareja", time:"hace 5h", replies:[
-      { id:1, text:"No respondas esa noche. Si quieres hablar, hazlo al día siguiente con la cabeza fría.", votes:89, time:"hace 4h" },
-      { id:2, text:"'Yo también a veces. Pero recuerdo por qué lo dejamos.' — Honesto sin reabrir todo.", votes:34, time:"hace 3h" },
-    ]},
-    { id:3, title:"Un amigo cancela los planes siempre a última hora", body:"Ya van 5 veces seguidas. No sé si decirle algo.", category:"amigos", time:"hace 1d", replies:[
-      { id:1, text:"Díselo pero con calma: 'Oye, me gusta quedar contigo pero me cuesta cuando cancelas. ¿Podemos organizarlo mejor?'", votes:56, time:"hace 20h" },
-      { id:2, text:"Deja de ser tú quien propone planes. A ver cuánto tarda en notarlo.", votes:41, time:"hace 18h" },
-    ]},
-    { id:4, title:"Mis padres preguntan cuándo me caso en cada cena familiar", body:"Tengo 24 años y acabo de empezar mi carrera.", category:"familia", time:"hace 2d", replies:[
-      { id:1, text:"'Cuando encuentre a alguien que merezca presentaros.' — Lo corta con una sonrisa.", votes:72, time:"hace 1d" },
-      { id:2, text:"Empieza a hacerles preguntas igual de incómodas. Paran solos.", votes:29, time:"hace 1d" },
-    ]},
-  ]
-};
-
 let lang = 'en';
 let activeFilter = 'all';
 let currentSitId = null;
-let localSituations = { en: [...DEMO.en], es: [...DEMO.es] };
+let cachedSituations = [];
 let localVotes = {};
+
+// Generate a simple anonymous voter ID stored in localStorage
+function getVoterId() {
+  let id = localStorage.getItem('replify_voter');
+  if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('replify_voter', id); }
+  return id;
+}
+
+function timeAgoFromDate(dateStr) {
+  const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+  if (diff < 60) return lang==='es' ? 'ahora mismo' : 'just now';
+  if (diff < 3600) return lang==='es' ? `hace ${Math.floor(diff/60)}m` : `${Math.floor(diff/60)}m ago`;
+  if (diff < 86400) return lang==='es' ? `hace ${Math.floor(diff/3600)}h` : `${Math.floor(diff/3600)}h ago`;
+  return lang==='es' ? `hace ${Math.floor(diff/86400)}d` : `${Math.floor(diff/86400)}d ago`;
+}
 
 function setLang(l) {
   lang = l;
@@ -805,9 +780,8 @@ function setLang(l) {
   applyTranslations();
   activeFilter = 'all';
   renderFilters();
-  renderSituations();
-  renderSidebar();
-  if(currentSitId) renderDetail(currentSitId);
+  loadSituations();
+  if(currentSitId) loadDetail(currentSitId);
 }
 
 function applyTranslations() {
@@ -862,43 +836,43 @@ function renderCategories() {
   });
 }
 
-function getSituations() {
-  const sits = localSituations[lang] || [];
+function filterSituations() { renderSituations(cachedSituations); }
+
+async function loadSituations() {
+  document.getElementById('situations-list').innerHTML = '<div class="empty"><p>Loading...</p></div>';
+  let query = db.from('situations').select('*, replies(id, votes)').eq('lang', lang).order('created_at', { ascending: false });
+  if (activeFilter !== 'all') query = query.eq('category', activeFilter);
   const q = document.getElementById('search-input').value.toLowerCase();
-  return sits.filter(s => {
-    const matchFilter = activeFilter==='all' || s.category===activeFilter;
-    const matchSearch = !q || s.title.toLowerCase().includes(q) || (s.body||'').toLowerCase().includes(q);
-    return matchFilter && matchSearch;
-  });
+  const { data, error } = await query;
+  if (error || !data) { document.getElementById('situations-list').innerHTML = '<div class="empty"><p>Error loading. Please refresh.</p></div>'; return; }
+  let sits = data;
+  if (q) sits = sits.filter(s => s.title.toLowerCase().includes(q) || (s.body||'').toLowerCase().includes(q));
+  cachedSituations = sits;
+  renderSituations(sits);
+  renderSidebar(sits);
 }
 
-function filterSituations() { renderSituations(); }
-
-function timeAgo(str) { return str; }
-
-function renderSituations() {
+function renderSituations(sits) {
   const list = document.getElementById('situations-list');
-  const sits = getSituations();
-  if(!sits.length) {
-    list.innerHTML = '<div class="empty"><p>No situations yet. Be the first to post!</p></div>';
+  if (!sits || !sits.length) {
+    list.innerHTML = `<div class="empty"><p>${lang==='es'?'Sin situaciones todavía. ¡Sé el primero!':'No situations yet. Be the first to post!'}</p></div>`;
     return;
   }
   list.innerHTML = sits.map(s => {
-    const topReply = s.replies && s.replies.length ? [...s.replies].sort((a,b)=>b.votes-a.votes)[0] : null;
+    const topVotes = s.replies && s.replies.length ? Math.max(...s.replies.map(r=>r.votes||0)) : 0;
     const tagClass = TAG_CLASSES[s.category] || '';
     return `<div class="sit-card" onclick="openDetail(${s.id})">
       <div class="sit-header">
         <div class="sit-meta">
           <span class="sit-tag ${tagClass}">${s.category}</span>
-          <span class="sit-time">${s.time}</span>
+          <span class="sit-time">${timeAgoFromDate(s.created_at)}</span>
         </div>
         <div class="sit-title">${s.title}</div>
         ${s.body ? `<div class="sit-body">${s.body.slice(0,120)}${s.body.length>120?'…':''}</div>` : ''}
       </div>
       <div class="sit-footer">
         <span class="reply-count"><strong>${s.replies ? s.replies.length : 0}</strong> ${lang==='es'?'respuestas':'replies'}</span>
-        ${topReply ? `<span class="top-reply-preview">"${topReply.text.slice(0,60)}…"</span>` : ''}
-        ${topReply ? `<span class="vote-mini">▲ ${topReply.votes}</span>` : ''}
+        ${topVotes > 0 ? `<span class="vote-mini">▲ ${topVotes}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -908,7 +882,7 @@ function openDetail(id) {
   currentSitId = id;
   document.getElementById('feed-view').style.display = 'none';
   document.getElementById('detail-view').style.display = 'block';
-  renderDetail(id);
+  loadDetail(id);
   window.scrollTo(0,0);
 }
 
@@ -916,32 +890,33 @@ function showFeed() {
   currentSitId = null;
   document.getElementById('detail-view').style.display = 'none';
   document.getElementById('feed-view').style.display = 'block';
-  renderSituations();
+  loadSituations();
 }
 
-function renderDetail(id) {
-  const sit = (localSituations[lang]||[]).find(s=>s.id===id);
-  if(!sit) return;
+async function loadDetail(id) {
+  const { data: sit } = await db.from('situations').select('*').eq('id', id).single();
+  if (!sit) return;
   const tagClass = TAG_CLASSES[sit.category] || '';
   document.getElementById('detail-tags').innerHTML = `<span class="sit-tag ${tagClass}">${sit.category}</span>`;
   document.getElementById('detail-title').textContent = sit.title;
   document.getElementById('detail-body').textContent = sit.body || '';
-  renderReplies();
+  loadReplies(id);
 }
 
-function renderReplies() {
-  const sit = (localSituations[lang]||[]).find(s=>s.id===currentSitId);
-  if(!sit) return;
+async function loadReplies(sitId) {
   const sort = document.getElementById('sort-select').value;
-  const replies = [...(sit.replies||[])];
-  if(sort==='top') replies.sort((a,b)=>b.votes-a.votes);
-  else replies.sort((a,b)=>b.id-a.id);
-  const best = replies.length ? replies.reduce((a,b)=>a.votes>b.votes?a:b) : null;
+  const orderCol = sort === 'top' ? 'votes' : 'created_at';
+  const { data: replies } = await db.from('replies').select('*').eq('situation_id', sitId).order(orderCol, { ascending: false });
   const t = T[lang];
+  if (!replies || !replies.length) {
+    document.getElementById('replies-list').innerHTML = `<div class="empty"><p>${lang==='es'?'Sé el primero en responder.':'Be the first to reply.'}</p></div>`;
+    return;
+  }
+  const best = replies.reduce((a,b) => a.votes > b.votes ? a : b);
   document.getElementById('replies-list').innerHTML = replies.map(r => {
-    const voteKey = `${lang}-${currentSitId}-${r.id}`;
+    const voteKey = `${sitId}-${r.id}`;
     const myVote = localVotes[voteKey] || 0;
-    const isBest = best && r.id===best.id && r.votes>0;
+    const isBest = r.id === best.id && r.votes > 0;
     return `<div class="reply-card">
       <div class="vote-col">
         <button class="vote-btn${myVote===1?' voted-up':''}" onclick="vote(${r.id},1,event)">▲</button>
@@ -950,74 +925,67 @@ function renderReplies() {
       </div>
       <div class="reply-content">
         <div class="reply-text">${r.text}${isBest?`<span class="best-badge">${t.bestBadge}</span>`:''}</div>
-        <div class="reply-meta">${r.time}</div>
+        <div class="reply-meta">${timeAgoFromDate(r.created_at)}</div>
       </div>
     </div>`;
-  }).join('') || `<div class="empty"><p>${lang==='es'?'Sé el primero en responder.':'Be the first to reply.'}</p></div>`;
+  }).join('');
 }
 
-function vote(replyId, dir, e) {
+function renderReplies() { if(currentSitId) loadReplies(currentSitId); }
+
+async function vote(replyId, dir, e) {
   e.stopPropagation();
-  const sit = (localSituations[lang]||[]).find(s=>s.id===currentSitId);
-  if(!sit) return;
-  const reply = sit.replies.find(r=>r.id===replyId);
-  if(!reply) return;
-  const voteKey = `${lang}-${currentSitId}-${replyId}`;
+  const voteKey = `${currentSitId}-${replyId}`;
   const prev = localVotes[voteKey] || 0;
-  if(prev===dir) { reply.votes -= dir; localVotes[voteKey]=0; }
-  else { reply.votes += dir - prev; localVotes[voteKey]=dir; }
-  renderReplies();
+  const newDir = prev === dir ? 0 : dir;
+  const delta = newDir - prev;
+  localVotes[voteKey] = newDir;
+  await db.from('replies').update({ votes: db.rpc ? undefined : undefined }).eq('id', replyId);
+  // increment/decrement via rpc
+  await db.rpc('increment_votes', { reply_id: replyId, delta });
+  loadReplies(currentSitId);
   showToast(T[lang].toastVote);
 }
 
-function submitReply() {
+async function submitReply() {
   const txt = document.getElementById('reply-input').value.trim();
-  if(!txt || txt.length < 5) return;
-  const sit = (localSituations[lang]||[]).find(s=>s.id===currentSitId);
-  if(!sit) return;
-  const newId = (sit.replies||[]).length + 1;
-  sit.replies = sit.replies || [];
-  sit.replies.push({ id: newId, text: txt, votes: 0, time: lang==='es'?'ahora mismo':'just now' });
+  if (!txt || txt.length < 5) return;
+  await db.from('replies').insert({ situation_id: currentSitId, text: txt, votes: 0, lang });
   document.getElementById('reply-input').value = '';
-  renderReplies();
+  loadReplies(currentSitId);
   showToast(T[lang].toastReply);
 }
 
-function openModal() { document.getElementById('modal').classList.add('open'); }
-function closeModal() { document.getElementById('modal').classList.remove('open'); }
-
-function submitSituation() {
+async function submitSituation() {
   const title = document.getElementById('form-title').value.trim();
   const body = document.getElementById('form-body').value.trim();
   const category = document.getElementById('form-category').value;
-  if(!title || title.length < 5) return;
-  const sits = localSituations[lang];
-  const newId = Math.max(...sits.map(s=>s.id), 0) + 1;
-  sits.unshift({ id: newId, title, body, category, time: lang==='es'?'ahora mismo':'just now', replies:[] });
+  if (!title || title.length < 5) return;
+  await db.from('situations').insert({ title, body, category, lang });
   document.getElementById('form-title').value = '';
   document.getElementById('form-body').value = '';
   closeModal();
-  renderSituations();
-  renderSidebar();
+  loadSituations();
   showToast(T[lang].toastPosted);
 }
 
-function renderSidebar() {
-  const sits = localSituations[lang] || [];
+async function renderSidebar(sits) {
+  if (!sits) {
+    const { data } = await db.from('situations').select('id, title, replies(id)').eq('lang', lang).order('created_at', { ascending: false }).limit(20);
+    sits = data || [];
+  }
   const trending = [...sits].sort((a,b)=>(b.replies||[]).length-(a.replies||[]).length).slice(0,5);
   document.getElementById('trending-list').innerHTML = trending.map((s,i)=>`
     <div class="trending-item" onclick="openDetail(${s.id})">
       <span class="trending-num">${i+1}</span>
       <span class="trending-text">${s.title}</span>
     </div>`).join('');
-
-  const totalReplies = sits.reduce((acc,s)=>acc+(s.replies||[]).length, 0);
-  const totalVotes = sits.reduce((acc,s)=>acc+(s.replies||[]).reduce((a,r)=>a+r.votes,0),0);
   const t = T[lang];
+  const totalReplies = sits.reduce((acc,s)=>acc+(s.replies||[]).length, 0);
   document.getElementById('stats-list').innerHTML = [
     [t.statsLabels[0], sits.length],
     [t.statsLabels[1], totalReplies],
-    [t.statsLabels[2], totalVotes],
+    [t.statsLabels[2], '—'],
   ].map(([label,val])=>`<div class="stat-row"><span class="stat-label">${label}</span><span class="stat-val">${val}</span></div>`).join('');
 }
 
@@ -1034,8 +1002,7 @@ document.getElementById('modal').addEventListener('click', e => {
 
 applyTranslations();
 renderFilters();
-renderSituations();
-renderSidebar();
+loadSituations();
 </script>
 </body>
 </html>
