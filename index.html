@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Replify — Real replies for real situations</title>
+<meta name="description" content="Find the perfect reply for any awkward situation. Real answers voted by real people. Free, anonymous, bilingual.">
+<meta property="og:title" content="Replify — What would you say?">
+<meta property="og:description" content="Real replies for real situations. Voted by the community.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --text: #1C1B18;
+  --muted: #72706A;
+  --border: #E2DED6;
+  --accent: #2A6BFF;
+  --accent-bg: #EEF3FF;
+  --up: #16A34A;
+  --up-bg: #DCFCE7;
+  --down: #DC2626;
+  --down-bg: #FEE2E2;
+  --tag-bg: #F0EDE6;
+  --radius: 14px;
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* NAV */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.03em;
+}
+.logo span { color: var(--accent); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.lang-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lang-btn {
+  padding: 5px 14px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.lang-btn.active { background: var(--text); color: white; }
+.btn-post {
+  padding: 7px 18px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-post:hover { opacity: 0.88; }
+
+/* LAYOUT */
+.layout {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 2rem;
+  align-items: start;
+}
+@media(max-width:720px){
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+/* HERO */
+.hero {
+  margin-bottom: 2rem;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { font-size: 14px; color: var(--muted); font-weight: 300; }
+
+/* SEARCH + FILTERS */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.search-bar input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-bar input:focus { border-color: var(--accent); }
+.search-bar input::placeholder { color: #C0BDB6; }
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+.filter-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-body);
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.filter-btn:hover { border-color: #bbb; color: var(--text); }
+.filter-btn.active {
+  background: var(--text);
+  color: white;
+  border-color: var(--text);
+}
+
+/* SITUATION CARDS */
+.situations { display: flex; flex-direction: column; gap: 12px; }
+
+.sit-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+.sit-card:hover { border-color: #C8C4BC; }
+
+.sit-header {
+  padding: 1.1rem 1.25rem 0.8rem;
+}
+.sit-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sit-tag {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--tag-bg);
+  color: var(--muted);
+  font-weight: 500;
+}
+.sit-tag.trabajo { background: #EEF3FF; color: #1D4ED8; }
+.sit-tag.pareja { background: #FDF2F8; color: #9D174D; }
+.sit-tag.familia { background: #FFF7ED; color: #9A3412; }
+.sit-tag.amigos { background: #F0FDF4; color: #166534; }
+.sit-tag.dinero { background: #FEFCE8; color: #854D0E; }
+.sit-tag.redes { background: #F5F3FF; color: #5B21B6; }
+.sit-time { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+.sit-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+  letter-spacing: -0.01em;
+}
+.sit-body {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+.sit-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.7rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: #FAFAF8;
+}
+.reply-count {
+  font-size: 12px;
+  color: var(--muted);
+}
+.reply-count strong { color: var(--text); font-weight: 500; }
+.top-reply-preview {
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vote-mini {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--up);
+  font-weight: 500;
+}
+
+/* DETAIL VIEW */
+.detail { display: none; }
+.detail.active { display: block; }
+.feed.hidden { display: none; }
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  margin-bottom: 1.25rem;
+  padding: 0;
+}
+.back-btn:hover { color: var(--text); }
+
+.detail-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.detail-tag-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.detail-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.detail-body { font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+
+/* REPLIES */
+.replies-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.replies-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+}
+.sort-select {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  outline: none;
+}
+
+.reply-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.vote-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.vote-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.15s;
+  color: var(--muted);
+}
+.vote-btn:hover { border-color: #aaa; }
+.vote-btn.voted-up { background: var(--up-bg); border-color: var(--up); color: var(--up); }
+.vote-btn.voted-down { background: var(--down-bg); border-color: var(--down); color: var(--down); }
+.vote-score {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  min-width: 20px;
+  text-align: center;
+}
+.reply-content { flex: 1; }
+.reply-text { font-size: 14px; line-height: 1.7; margin-bottom: 6px; }
+.reply-meta { font-size: 11px; color: var(--muted); }
+.best-badge {
+  display: inline-block;
+  background: var(--up-bg);
+  color: var(--up);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-left: 6px;
+}
+
+/* ADD REPLY */
+.add-reply {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+}
+.add-reply h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.add-reply textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+  line-height: 1.6;
+}
+.add-reply textarea:focus { border-color: var(--accent); }
+.add-reply textarea::placeholder { color: #C0BDB6; }
+.add-reply-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.submit-reply {
+  padding: 8px 20px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.submit-reply:hover { opacity: 0.88; }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.25rem;
+}
+.form-group { margin-bottom: 1rem; }
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
+.btn-cancel {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.btn-submit {
+  padding: 9px 20px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* SIDEBAR */
+.sidebar { position: sticky; top: 80px; }
+.sidebar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 14px;
+}
+.sidebar-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.trending-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.trending-item:last-child { border-bottom: none; }
+.trending-item:hover { opacity: 0.75; }
+.trending-num {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  min-width: 16px;
+}
+.trending-text { font-size: 13px; line-height: 1.4; }
+.stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.stat-row:last-child { border-bottom: none; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.stat-val { font-size: 13px; font-weight: 500; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.empty p { font-size: 14px; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 500;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+  font-weight: 300;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#" onclick="showFeed()">repl<span>ify</span></a>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btn-es" onclick="setLang('es')">ES</button>
+    </div>
+    <button class="btn-post" id="nav-post-btn" onclick="openModal()">+ Post situation</button>
+  </div>
+</nav>
+
+<!-- AD SLOT TOP -->
+<!-- <div style="max-width:1000px;margin:1rem auto;padding:0 1.5rem;text-align:center">
+  <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXX" data-ad-slot="XXXXXXXX" data-ad-format="auto"></ins>
+</div> -->
+
+<div class="layout">
+  <main>
+    <!-- FEED -->
+    <div id="feed-view">
+      <div class="hero">
+        <h1 id="hero-title">Real replies for <em>real situations</em></h1>
+        <p id="hero-sub">What would you say? Vote the best replies. Totally anonymous.</p>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search situations..." oninput="filterSituations()">
+      </div>
+
+      <div class="filter-row" id="filter-row"></div>
+
+      <div class="situations" id="situations-list"></div>
+    </div>
+
+    <!-- DETAIL -->
+    <div id="detail-view" style="display:none">
+      <button class="back-btn" onclick="showFeed()">← <span id="back-label">Back</span></button>
+      <div class="detail-card">
+        <div class="detail-tag-row" id="detail-tags"></div>
+        <div class="detail-title" id="detail-title"></div>
+        <div class="detail-body" id="detail-body"></div>
+      </div>
+      <div class="replies-header">
+        <span class="replies-title" id="replies-title">Replies</span>
+        <select class="sort-select" id="sort-select" onchange="renderReplies()">
+          <option value="top">Top</option>
+          <option value="new">New</option>
+        </select>
+      </div>
+      <div id="replies-list"></div>
+      <div class="add-reply">
+        <h3 id="add-reply-title">Add your reply</h3>
+        <textarea id="reply-input" placeholder="What would you say..."></textarea>
+        <div class="add-reply-footer">
+          <button class="submit-reply" id="submit-reply-btn" onclick="submitReply()">Submit</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title" id="trending-title">Trending now</div>
+      <div id="trending-list"></div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title" id="stats-title">Community</div>
+      <div id="stats-list"></div>
+    </div>
+    <div class="sidebar-card">
+      <p style="font-size:13px;color:var(--muted);line-height:1.6" id="about-text">Replify is a place to find real, community-voted replies for real life situations. Anonymous. Free. Always.</p>
+    </div>
+  </aside>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modal-title">Share your situation</h2>
+    <div class="form-group">
+      <label class="form-label" id="label-title">Title <span style="color:var(--muted);font-weight:300">(short, specific)</span></label>
+      <input class="form-input" id="form-title" type="text" placeholder="e.g. My boss asked me to work on weekends">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="label-context">Context <span style="color:var(--muted);font-weight:300">(optional)</span></label>
+      <textarea class="form-textarea" id="form-body" placeholder="Add more context if needed..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="label-category">Category</label>
+      <select class="form-select" id="form-category"></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()" id="btn-cancel">Cancel</button>
+      <button class="btn-submit" onclick="submitSituation()" id="btn-submit">Post anonymously</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p id="footer-text">Replify · Anonymous · No accounts needed · <a href="#" style="color:inherit">Privacy</a></p>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://uzjuwkeqvbuugyzfuwvv.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6anV3a2VxdmJ1dWd5emZ1d3Z2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxOTI0NTQsImV4cCI6MjA5Mjc2ODQ1NH0.uPbK8mxfeZq1hSAfqqgiiyuxyXYqdgrfiWlSjtiJxnw';
+
+const T = {
+  en: {
+    heroTitle: 'Real replies for <em>real situations</em>',
+    heroSub: 'What would you say? Vote the best replies. Totally anonymous.',
+    postBtn: '+ Post situation',
+    searchPlaceholder: 'Search situations...',
+    backLabel: 'Back',
+    repliesTitle: 'Replies',
+    addReplyTitle: 'Add your reply',
+    replyPlaceholder: 'What would you say...',
+    submitReply: 'Submit',
+    trendingTitle: 'Trending now',
+    statsTitle: 'Community',
+    aboutText: 'Replify is a place to find real, community-voted replies for real life situations. Anonymous. Free. Always.',
+    modalTitle: 'Share your situation',
+    labelTitle: 'Title',
+    labelContext: 'Context (optional)',
+    labelCategory: 'Category',
+    btnCancel: 'Cancel',
+    btnSubmit: 'Post anonymously',
+    titlePlaceholder: 'e.g. My boss asked me to work on weekends',
+    bodyPlaceholder: 'Add more context if needed...',
+    toastPosted: 'Posted! Thanks for sharing.',
+    toastReply: 'Reply added!',
+    toastVote: 'Vote counted.',
+    bestBadge: 'Best reply',
+    filters: ['All','Work','Relationship','Family','Friends','Money','Social media'],
+    filterKeys: ['all','work','relationship','family','friends','money','social'],
+    categories: ['Work','Relationship','Family','Friends','Money','Social media'],
+    sortTop: 'Top',
+    sortNew: 'New',
+    statsLabels: ['Situations','Replies','Votes cast'],
+  },
+  es: {
+    heroTitle: 'Respuestas reales para <em>situaciones reales</em>',
+    heroSub: '¿Qué dirías tú? Vota las mejores respuestas. Totalmente anónimo.',
+    postBtn: '+ Publicar situación',
+    searchPlaceholder: 'Buscar situaciones...',
+    backLabel: 'Volver',
+    repliesTitle: 'Respuestas',
+    addReplyTitle: 'Añade tu respuesta',
+    replyPlaceholder: '¿Qué dirías tú...?',
+    submitReply: 'Enviar',
+    trendingTitle: 'Tendencias',
+    statsTitle: 'Comunidad',
+    aboutText: 'Replify es un lugar para encontrar respuestas reales y votadas por la comunidad para situaciones de la vida real. Anónimo. Gratis. Siempre.',
+    modalTitle: 'Comparte tu situación',
+    labelTitle: 'Título',
+    labelContext: 'Contexto (opcional)',
+    labelCategory: 'Categoría',
+    btnCancel: 'Cancelar',
+    btnSubmit: 'Publicar anónimamente',
+    titlePlaceholder: 'ej. Mi jefe me pidió trabajar el fin de semana',
+    bodyPlaceholder: 'Añade más contexto si quieres...',
+    toastPosted: '¡Publicado! Gracias por compartir.',
+    toastReply: '¡Respuesta añadida!',
+    toastVote: 'Voto registrado.',
+    bestBadge: 'Mejor respuesta',
+    filters: ['Todo','Trabajo','Pareja','Familia','Amigos','Dinero','Redes'],
+    filterKeys: ['all','trabajo','pareja','familia','amigos','dinero','redes'],
+    categories: ['Trabajo','Pareja','Familia','Amigos','Dinero','Redes sociales'],
+    sortTop: 'Más votadas',
+    sortNew: 'Nuevas',
+    statsLabels: ['Situaciones','Respuestas','Votos'],
+  }
+};
+
+const TAG_CLASSES = {
+  work:'trabajo', relationship:'pareja', family:'familia',
+  friends:'amigos', money:'dinero', social:'redes',
+  trabajo:'trabajo', pareja:'pareja', familia:'familia',
+  amigos:'amigos', dinero:'dinero', redes:'redes'
+};
+
+// DEMO DATA
+const DEMO = {
+  en: [
+    { id:1, title:"My boss asked me to work on the weekend — again", body:"Third time this month. Always at the last minute, no extra pay.", category:"work", time:"2h ago", replies:[
+      { id:1, text:"'I appreciate you thinking of me but I have prior commitments this weekend. I can help you plan ahead for next time.' — Sets a boundary without burning bridges.", votes:47, time:"1h ago" },
+      { id:2, text:"'I'd be happy to help if this becomes part of my contract with the corresponding compensation.' — Direct, professional.", votes:31, time:"1h ago" },
+      { id:3, text:"'Sure, but I'll need Monday off to compensate.' — Simple swap.", votes:18, time:"45m ago" },
+    ]},
+    { id:2, title:"My ex texted me at 2am saying they miss me", body:"We broke up 3 months ago. It was messy.", category:"relationship", time:"5h ago", replies:[
+      { id:1, text:"Don't reply that night. Ever. If you want to talk, do it the next day when both of you are sober and rested.", votes:89, time:"4h ago" },
+      { id:2, text:"'I miss you too sometimes. But I also remember why we ended things.' — Honest without reopening everything.", votes:34, time:"3h ago" },
+    ]},
+    { id:3, title:"Friend keeps canceling plans last minute every time", body:"Already happened 5 times in a row. I don't know if I should say something.", category:"friends", time:"1d ago", replies:[
+      { id:1, text:"Say something, but gently. 'Hey, I really enjoy spending time with you but it's hard when plans get cancelled. Can we figure out a better way to plan?'", votes:56, time:"20h ago" },
+      { id:2, text:"Stop being the one who initiates. See how long it takes for them to notice.", votes:41, time:"18h ago" },
+    ]},
+    { id:4, title:"My parents keep asking when I'm getting married", body:"Every family dinner. I'm 24 and just starting my career.", category:"family", time:"2d ago", replies:[
+      { id:1, text:"'When I find someone worth introducing to you.' — Shuts it down with a smile.", votes:72, time:"1d ago" },
+      { id:2, text:"Start asking them equally uncomfortable questions back. They'll stop.", votes:29, time:"1d ago" },
+    ]},
+  ],
+  es: [
+    { id:1, title:"Mi jefe me pidió trabajar el fin de semana otra vez", body:"Tercera vez este mes. Siempre a última hora y sin paga extra.", category:"trabajo", time:"hace 2h", replies:[
+      { id:1, text:"'Lo agradezco pero tengo compromisos previos este fin de semana. Con más antelación puedo organizarme mejor.' — Pone límites sin quemar puentes.", votes:47, time:"hace 1h" },
+      { id:2, text:"'Con mucho gusto si esto se refleja en el contrato con la compensación correspondiente.' — Directo y profesional.", votes:31, time:"hace 1h" },
+      { id:3, text:"'Puedo, pero necesito el lunes libre para compensar.' — Simple y claro.", votes:18, time:"hace 45m" },
+    ]},
+    { id:2, title:"Mi ex me escribió a las 2am diciendo que me echa de menos", body:"Cortamos hace 3 meses. Fue complicado.", category:"pareja", time:"hace 5h", replies:[
+      { id:1, text:"No respondas esa noche. Si quieres hablar, hazlo al día siguiente con la cabeza fría.", votes:89, time:"hace 4h" },
+      { id:2, text:"'Yo también a veces. Pero recuerdo por qué lo dejamos.' — Honesto sin reabrir todo.", votes:34, time:"hace 3h" },
+    ]},
+    { id:3, title:"Un amigo cancela los planes siempre a última hora", body:"Ya van 5 veces seguidas. No sé si decirle algo.", category:"amigos", time:"hace 1d", replies:[
+      { id:1, text:"Díselo pero con calma: 'Oye, me gusta quedar contigo pero me cuesta cuando cancelas. ¿Podemos organizarlo mejor?'", votes:56, time:"hace 20h" },
+      { id:2, text:"Deja de ser tú quien propone planes. A ver cuánto tarda en notarlo.", votes:41, time:"hace 18h" },
+    ]},
+    { id:4, title:"Mis padres preguntan cuándo me caso en cada cena familiar", body:"Tengo 24 años y acabo de empezar mi carrera.", category:"familia", time:"hace 2d", replies:[
+      { id:1, text:"'Cuando encuentre a alguien que merezca presentaros.' — Lo corta con una sonrisa.", votes:72, time:"hace 1d" },
+      { id:2, text:"Empieza a hacerles preguntas igual de incómodas. Paran solos.", votes:29, time:"hace 1d" },
+    ]},
+  ]
+};
+
+let lang = 'en';
+let activeFilter = 'all';
+let currentSitId = null;
+let localSituations = { en: [...DEMO.en], es: [...DEMO.es] };
+let localVotes = {};
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+  document.getElementById('btn-es').classList.toggle('active', l==='es');
+  document.documentElement.lang = l;
+  applyTranslations();
+  activeFilter = 'all';
+  renderFilters();
+  renderSituations();
+  renderSidebar();
+  if(currentSitId) renderDetail(currentSitId);
+}
+
+function applyTranslations() {
+  const t = T[lang];
+  document.getElementById('hero-title').innerHTML = t.heroTitle;
+  document.getElementById('hero-sub').textContent = t.heroSub;
+  document.getElementById('nav-post-btn').textContent = t.postBtn;
+  document.getElementById('search-input').placeholder = t.searchPlaceholder;
+  document.getElementById('back-label').textContent = t.backLabel;
+  document.getElementById('replies-title').textContent = t.repliesTitle;
+  document.getElementById('add-reply-title').textContent = t.addReplyTitle;
+  document.getElementById('reply-input').placeholder = t.replyPlaceholder;
+  document.getElementById('submit-reply-btn').textContent = t.submitReply;
+  document.getElementById('trending-title').textContent = t.trendingTitle;
+  document.getElementById('stats-title').textContent = t.statsTitle;
+  document.getElementById('about-text').textContent = t.aboutText;
+  document.getElementById('modal-title').textContent = t.modalTitle;
+  document.getElementById('label-title').innerHTML = t.labelTitle;
+  document.getElementById('label-context').innerHTML = t.labelContext;
+  document.getElementById('label-category').textContent = t.labelCategory;
+  document.getElementById('btn-cancel').textContent = t.btnCancel;
+  document.getElementById('btn-submit').textContent = t.btnSubmit;
+  document.getElementById('form-title').placeholder = t.titlePlaceholder;
+  document.getElementById('form-body').placeholder = t.bodyPlaceholder;
+  const sel = document.getElementById('sort-select');
+  if(sel.options[0]) { sel.options[0].text = t.sortTop; sel.options[1].text = t.sortNew; }
+  renderCategories();
+}
+
+function renderFilters() {
+  const t = T[lang];
+  const row = document.getElementById('filter-row');
+  row.innerHTML = '';
+  t.filters.forEach((f, i) => {
+    const key = t.filterKeys[i];
+    const b = document.createElement('button');
+    b.className = 'filter-btn' + (activeFilter===key?' active':'');
+    b.textContent = f;
+    b.onclick = () => { activeFilter = key; renderFilters(); renderSituations(); };
+    row.appendChild(b);
+  });
+}
+
+function renderCategories() {
+  const sel = document.getElementById('form-category');
+  sel.innerHTML = '';
+  T[lang].categories.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.toLowerCase();
+    o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function getSituations() {
+  const sits = localSituations[lang] || [];
+  const q = document.getElementById('search-input').value.toLowerCase();
+  return sits.filter(s => {
+    const matchFilter = activeFilter==='all' || s.category===activeFilter;
+    const matchSearch = !q || s.title.toLowerCase().includes(q) || (s.body||'').toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+}
+
+function filterSituations() { renderSituations(); }
+
+function timeAgo(str) { return str; }
+
+function renderSituations() {
+  const list = document.getElementById('situations-list');
+  const sits = getSituations();
+  if(!sits.length) {
+    list.innerHTML = '<div class="empty"><p>No situations yet. Be the first to post!</p></div>';
+    return;
+  }
+  list.innerHTML = sits.map(s => {
+    const topReply = s.replies && s.replies.length ? [...s.replies].sort((a,b)=>b.votes-a.votes)[0] : null;
+    const tagClass = TAG_CLASSES[s.category] || '';
+    return `<div class="sit-card" onclick="openDetail(${s.id})">
+      <div class="sit-header">
+        <div class="sit-meta">
+          <span class="sit-tag ${tagClass}">${s.category}</span>
+          <span class="sit-time">${s.time}</span>
+        </div>
+        <div class="sit-title">${s.title}</div>
+        ${s.body ? `<div class="sit-body">${s.body.slice(0,120)}${s.body.length>120?'…':''}</div>` : ''}
+      </div>
+      <div class="sit-footer">
+        <span class="reply-count"><strong>${s.replies ? s.replies.length : 0}</strong> ${lang==='es'?'respuestas':'replies'}</span>
+        ${topReply ? `<span class="top-reply-preview">"${topReply.text.slice(0,60)}…"</span>` : ''}
+        ${topReply ? `<span class="vote-mini">▲ ${topReply.votes}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id) {
+  currentSitId = id;
+  document.getElementById('feed-view').style.display = 'none';
+  document.getElementById('detail-view').style.display = 'block';
+  renderDetail(id);
+  window.scrollTo(0,0);
+}
+
+function showFeed() {
+  currentSitId = null;
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('feed-view').style.display = 'block';
+  renderSituations();
+}
+
+function renderDetail(id) {
+  const sit = (localSituations[lang]||[]).find(s=>s.id===id);
+  if(!sit) return;
+  const tagClass = TAG_CLASSES[sit.category] || '';
+  document.getElementById('detail-tags').innerHTML = `<span class="sit-tag ${tagClass}">${sit.category}</span>`;
+  document.getElementById('detail-title').textContent = sit.title;
+  document.getElementById('detail-body').textContent = sit.body || '';
+  renderReplies();
+}
+
+function renderReplies() {
+  const sit = (localSituations[lang]||[]).find(s=>s.id===currentSitId);
+  if(!sit) return;
+  const sort = document.getElementById('sort-select').value;
+  const replies = [...(sit.replies||[])];
+  if(sort==='top') replies.sort((a,b)=>b.votes-a.votes);
+  else replies.sort((a,b)=>b.id-a.id);
+  const best = replies.length ? replies.reduce((a,b)=>a.votes>b.votes?a:b) : null;
+  const t = T[lang];
+  document.getElementById('replies-list').innerHTML = replies.map(r => {
+    const voteKey = `${lang}-${currentSitId}-${r.id}`;
+    const myVote = localVotes[voteKey] || 0;
+    const isBest = best && r.id===best.id && r.votes>0;
+    return `<div class="reply-card">
+      <div class="vote-col">
+        <button class="vote-btn${myVote===1?' voted-up':''}" onclick="vote(${r.id},1,event)">▲</button>
+        <span class="vote-score">${r.votes}</span>
+        <button class="vote-btn${myVote===-1?' voted-down':''}" onclick="vote(${r.id},-1,event)">▼</button>
+      </div>
+      <div class="reply-content">
+        <div class="reply-text">${r.text}${isBest?`<span class="best-badge">${t.bestBadge}</span>`:''}</div>
+        <div class="reply-meta">${r.time}</div>
+      </div>
+    </div>`;
+  }).join('') || `<div class="empty"><p>${lang==='es'?'Sé el primero en responder.':'Be the first to reply.'}</p></div>`;
+}
+
+function vote(replyId, dir, e) {
+  e.stopPropagation();
+  const sit = (localSituations[lang]||[]).find(s=>s.id===currentSitId);
+  if(!sit) return;
+  const reply = sit.replies.find(r=>r.id===replyId);
+  if(!reply) return;
+  const voteKey = `${lang}-${currentSitId}-${replyId}`;
+  const prev = localVotes[voteKey] || 0;
+  if(prev===dir) { reply.votes -= dir; localVotes[voteKey]=0; }
+  else { reply.votes += dir - prev; localVotes[voteKey]=dir; }
+  renderReplies();
+  showToast(T[lang].toastVote);
+}
+
+function submitReply() {
+  const txt = document.getElementById('reply-input').value.trim();
+  if(!txt || txt.length < 5) return;
+  const sit = (localSituations[lang]||[]).find(s=>s.id===currentSitId);
+  if(!sit) return;
+  const newId = (sit.replies||[]).length + 1;
+  sit.replies = sit.replies || [];
+  sit.replies.push({ id: newId, text: txt, votes: 0, time: lang==='es'?'ahora mismo':'just now' });
+  document.getElementById('reply-input').value = '';
+  renderReplies();
+  showToast(T[lang].toastReply);
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function submitSituation() {
+  const title = document.getElementById('form-title').value.trim();
+  const body = document.getElementById('form-body').value.trim();
+  const category = document.getElementById('form-category').value;
+  if(!title || title.length < 5) return;
+  const sits = localSituations[lang];
+  const newId = Math.max(...sits.map(s=>s.id), 0) + 1;
+  sits.unshift({ id: newId, title, body, category, time: lang==='es'?'ahora mismo':'just now', replies:[] });
+  document.getElementById('form-title').value = '';
+  document.getElementById('form-body').value = '';
+  closeModal();
+  renderSituations();
+  renderSidebar();
+  showToast(T[lang].toastPosted);
+}
+
+function renderSidebar() {
+  const sits = localSituations[lang] || [];
+  const trending = [...sits].sort((a,b)=>(b.replies||[]).length-(a.replies||[]).length).slice(0,5);
+  document.getElementById('trending-list').innerHTML = trending.map((s,i)=>`
+    <div class="trending-item" onclick="openDetail(${s.id})">
+      <span class="trending-num">${i+1}</span>
+      <span class="trending-text">${s.title}</span>
+    </div>`).join('');
+
+  const totalReplies = sits.reduce((acc,s)=>acc+(s.replies||[]).length, 0);
+  const totalVotes = sits.reduce((acc,s)=>acc+(s.replies||[]).reduce((a,r)=>a+r.votes,0),0);
+  const t = T[lang];
+  document.getElementById('stats-list').innerHTML = [
+    [t.statsLabels[0], sits.length],
+    [t.statsLabels[1], totalReplies],
+    [t.statsLabels[2], totalVotes],
+  ].map(([label,val])=>`<div class="stat-row"><span class="stat-label">${label}</span><span class="stat-val">${val}</span></div>`).join('');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+document.getElementById('modal').addEventListener('click', e => {
+  if(e.target===document.getElementById('modal')) closeModal();
+});
+
+applyTranslations();
+renderFilters();
+renderSituations();
+renderSidebar();
+</script>
+</body>
+</html>
